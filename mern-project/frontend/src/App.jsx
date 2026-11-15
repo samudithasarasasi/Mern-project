@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import "./App.css";
 
@@ -21,7 +22,6 @@ function App() {
 
   const [loading, setLoading] = useState(true);
 
-  // PAGINATION
   const [currentPage, setCurrentPage] = useState(1);
   const studentsPerPage = 5;
 
@@ -31,7 +31,11 @@ function App() {
       setLoading(true);
 
       const response = await fetch(API_URL);
+
       const data = await response.json();
+
+      console.log("Response Status:", response.status);
+      console.log("API Data:", data);
 
       if (!response.ok) {
         throw new Error(data.message || "Failed to load students");
@@ -39,17 +43,18 @@ function App() {
 
       const studentList = Array.isArray(data)
         ? data
-        : Array.isArray(data.students)
-          ? data.students
-          : Array.isArray(data.data)
-            ? data.data
-            : [];
+        : data.students || data.data || [];
+
+      if (!Array.isArray(studentList)) {
+        throw new Error("Invalid student data format");
+      }
 
       setStudents(studentList);
 
     } catch (error) {
       console.error("Fetch Error:", error);
-      alert("Students load කරන්න බැහැ. Backend එක check කරන්න.");
+
+      alert("Students load කරන්න බැහැ: " + error.message);
 
     } finally {
       setLoading(false);
@@ -92,11 +97,9 @@ function App() {
 
       const response = await fetch(url, {
         method: editingId ? "PUT" : "POST",
-
         headers: {
           "Content-Type": "application/json"
         },
-
         body: JSON.stringify(formData)
       });
 
@@ -118,7 +121,7 @@ function App() {
       await fetchStudents();
 
     } catch (error) {
-      console.error(error);
+      console.error("Submit Error:", error);
       alert(error.message || "Backend Connection Failed!");
     }
   };
@@ -133,7 +136,6 @@ function App() {
     });
 
     setEditingId(student._id);
-
     setSelectedStudent(null);
 
     window.scrollTo({
@@ -142,12 +144,12 @@ function App() {
     });
   };
 
-  // VIEW STUDENT DETAILS
+  // VIEW STUDENT
   const handleView = (student) => {
     setSelectedStudent(student);
   };
 
-  // CLOSE DETAILS MODAL
+  // CLOSE DETAILS
   const closeDetails = () => {
     setSelectedStudent(null);
   };
@@ -176,7 +178,7 @@ function App() {
       await fetchStudents();
 
     } catch (error) {
-      console.error(error);
+      console.error("Delete Error:", error);
       alert(error.message || "Delete Failed!");
     }
   };
@@ -574,7 +576,9 @@ function App() {
                 <span>📅 Registered Date</span>
                 <strong>
                   {selectedStudent.createdAt
-                    ? new Date(selectedStudent.createdAt).toLocaleDateString()
+                    ? new Date(
+                        selectedStudent.createdAt
+                      ).toLocaleDateString()
                     : "Not Available"}
                 </strong>
               </div>
