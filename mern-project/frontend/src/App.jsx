@@ -1,7 +1,31 @@
+
 import { useState, useEffect } from "react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+  Legend
+} from "recharts";
+
 import "./App.css";
 
 const API_URL = "http://localhost:5000/api/students";
+
+const COLORS = [
+  "#3b82f6",
+  "#10b981",
+  "#f59e0b",
+  "#8b5cf6",
+  "#ef4444",
+  "#06b6d4"
+];
 
 function App() {
   const [students, setStudents] = useState([]);
@@ -24,7 +48,6 @@ function App() {
   const [currentPage, setCurrentPage] = useState(1);
   const studentsPerPage = 5;
 
-  // SIDEBAR NAVIGATION
   const [activePage, setActivePage] = useState("Dashboard");
 
   // GET ALL STUDENTS
@@ -58,7 +81,6 @@ function App() {
     }
   };
 
-  // LOAD STUDENTS
   useEffect(() => {
     fetchStudents();
   }, []);
@@ -198,6 +220,18 @@ function App() {
     )
   ];
 
+  // CHART DATA
+  const courseChartData = courses.map((course) => ({
+    course: course,
+    students: students.filter(
+      (student) => student.course === course
+    ).length
+  }));
+
+  const pieChartData = courseChartData.filter(
+    (item) => item.students > 0
+  );
+
   // PAGINATION
   const totalPages = Math.ceil(
     filteredStudents.length / studentsPerPage
@@ -210,12 +244,10 @@ function App() {
     startIndex + studentsPerPage
   );
 
-  // PREVIOUS PAGE
   const handlePrevious = () => {
     setCurrentPage((prev) => Math.max(prev - 1, 1));
   };
 
-  // NEXT PAGE
   const handleNext = () => {
     setCurrentPage((prev) =>
       Math.min(prev + 1, totalPages)
@@ -300,6 +332,7 @@ function App() {
 
           <>
 
+            {/* DASHBOARD CARDS */}
             <section className="cards">
 
               <div className="card">
@@ -322,6 +355,129 @@ function App() {
 
             </section>
 
+            {/* CHARTS SECTION */}
+            <section className="charts-grid">
+
+              {/* BAR CHART */}
+              <div className="chart-card">
+
+                <h2>📊 Students by Course</h2>
+
+                <p>Number of students in each course</p>
+
+                {courseChartData.length > 0 ? (
+
+                  <div className="chart-container">
+
+                    <ResponsiveContainer width="100%" height="100%">
+
+                      <BarChart
+                        data={courseChartData}
+                        margin={{
+                          top: 20,
+                          right: 20,
+                          left: 0,
+                          bottom: 60
+                        }}
+                      >
+
+                        <CartesianGrid strokeDasharray="3 3" />
+
+                        <XAxis
+                          dataKey="course"
+                          angle={-25}
+                          textAnchor="end"
+                          interval={0}
+                          height={80}
+                          tick={{ fontSize: 11 }}
+                        />
+
+                        <YAxis allowDecimals={false} />
+
+                        <Tooltip />
+
+                        <Bar
+                          dataKey="students"
+                          fill="#3b82f6"
+                          name="Students"
+                          radius={[6, 6, 0, 0]}
+                        />
+
+                      </BarChart>
+
+                    </ResponsiveContainer>
+
+                  </div>
+
+                ) : (
+
+                  <p className="no-chart-data">
+                    No student data available.
+                  </p>
+
+                )}
+
+              </div>
+
+              {/* PIE CHART */}
+              <div className="chart-card">
+
+                <h2>🍩 Course Distribution</h2>
+
+                <p>Student distribution by course</p>
+
+                {pieChartData.length > 0 ? (
+
+                  <div className="chart-container">
+
+                    <ResponsiveContainer width="100%" height="100%">
+
+                      <PieChart>
+
+                        <Pie
+                          data={pieChartData}
+                          dataKey="students"
+                          nameKey="course"
+                          cx="50%"
+                          cy="50%"
+                          outerRadius={100}
+                          label
+                        >
+
+                          {pieChartData.map((entry, index) => (
+
+                            <Cell
+                              key={`cell-${index}`}
+                              fill={COLORS[index % COLORS.length]}
+                            />
+
+                          ))}
+
+                        </Pie>
+
+                        <Tooltip />
+
+                        <Legend />
+
+                      </PieChart>
+
+                    </ResponsiveContainer>
+
+                  </div>
+
+                ) : (
+
+                  <p className="no-chart-data">
+                    No student data available.
+                  </p>
+
+                )}
+
+              </div>
+
+            </section>
+
+            {/* WELCOME SECTION */}
             <section className="student-section">
 
               <h2>Welcome to StudentMS 🎓</h2>
