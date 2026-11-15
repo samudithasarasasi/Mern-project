@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+
 import {
   ResponsiveContainer,
   BarChart,
@@ -276,7 +277,7 @@ function App() {
       {/* SIDEBAR */}
       <aside className="sidebar">
 
-        <h2>🎓 StudentMS</h2>
+        <h2>StudentMS</h2>
 
         <nav>
 
@@ -284,28 +285,28 @@ function App() {
             className={activePage === "Dashboard" ? "active" : ""}
             onClick={() => navigateTo("Dashboard")}
           >
-            📊 Dashboard
+            Dashboard
           </button>
 
           <button
             className={activePage === "Students" ? "active" : ""}
             onClick={() => navigateTo("Students")}
           >
-            👨‍🎓 Students
+            Students
           </button>
 
           <button
             className={activePage === "Add Student" ? "active" : ""}
             onClick={() => navigateTo("Add Student")}
           >
-            ➕ Add Student
+            Add Student
           </button>
 
           <button
             className={activePage === "Settings" ? "active" : ""}
             onClick={() => navigateTo("Settings")}
           >
-            ⚙️ Settings
+            Settings
           </button>
 
         </nav>
@@ -361,7 +362,7 @@ function App() {
               {/* BAR CHART */}
               <div className="chart-card">
 
-                <h2>📊 Students by Course</h2>
+                <h2>Students by Course</h2>
 
                 <p>Number of students in each course</p>
 
@@ -422,7 +423,7 @@ function App() {
               {/* PIE CHART */}
               <div className="chart-card">
 
-                <h2>🍩 Course Distribution</h2>
+                <h2>Course Distribution</h2>
 
                 <p>Student distribution by course</p>
 
@@ -480,7 +481,7 @@ function App() {
             {/* WELCOME SECTION */}
             <section className="student-section">
 
-              <h2>Welcome to StudentMS 🎓</h2>
+              <h2>Welcome to StudentMS</h2>
 
               <p>
                 Manage your students, courses and student records
@@ -512,12 +513,12 @@ function App() {
 
           <section className="student-section">
 
-            <h2>👨‍🎓 All Students</h2>
+            <h2>All Students</h2>
 
             <button
               onClick={() => navigateTo("Add Student")}
             >
-              ➕ Add New Student
+              Add New Student
             </button>
 
             <br />
@@ -526,7 +527,7 @@ function App() {
             {/* SEARCH */}
             <input
               type="text"
-              placeholder="🔍 Search students by name..."
+              placeholder="Search students by name..."
               className="search-input"
               value={searchTerm}
               onChange={(e) => {
@@ -771,7 +772,7 @@ function App() {
 
           <section className="student-section">
 
-            <h2>⚙️ Settings</h2>
+            <h2>Settings</h2>
 
             <p>Student Management System Settings</p>
 
@@ -836,7 +837,9 @@ function App() {
             </div>
 
             <div className="student-avatar">
-              👨‍🎓
+              {selectedStudent.name
+                ? selectedStudent.name.charAt(0).toUpperCase()
+                : "S"}
             </div>
 
             <h3 className="student-detail-name">
@@ -850,27 +853,27 @@ function App() {
             <div className="details-list">
 
               <div className="detail-item">
-                <span>📧 Email Address</span>
+                <span>Email Address</span>
                 <strong>{selectedStudent.email}</strong>
               </div>
 
               <div className="detail-item">
-                <span>📱 Phone Number</span>
+                <span>Phone Number</span>
                 <strong>{selectedStudent.phone}</strong>
               </div>
 
               <div className="detail-item">
-                <span>📚 Course</span>
+                <span>Course</span>
                 <strong>{selectedStudent.course}</strong>
               </div>
 
               <div className="detail-item">
-                <span>🆔 Student ID</span>
+                <span>Student ID</span>
                 <strong>{selectedStudent._id}</strong>
               </div>
 
               <div className="detail-item">
-                <span>📅 Registered Date</span>
+                <span>Registered Date</span>
 
                 <strong>
                   {selectedStudent.createdAt
