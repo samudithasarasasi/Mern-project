@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-
 import { useState, useEffect } from "react";
 import "./App.css";
 
@@ -26,17 +24,16 @@ function App() {
   const [currentPage, setCurrentPage] = useState(1);
   const studentsPerPage = 5;
 
+  // SIDEBAR NAVIGATION
+  const [activePage, setActivePage] = useState("Dashboard");
+
   // GET ALL STUDENTS
   const fetchStudents = async () => {
     try {
       setLoading(true);
 
       const response = await fetch(API_URL);
-
       const data = await response.json();
-
-      console.log("Response Status:", response.status);
-      console.log("API Data:", data);
 
       if (!response.ok) {
         throw new Error(data.message || "Failed to load students");
@@ -47,14 +44,13 @@ function App() {
         : data.students || data.data || [];
 
       if (!Array.isArray(studentList)) {
-        throw new Error("Invalid student data format");
+        throw new Error("Invalid student data");
       }
 
       setStudents(studentList);
 
     } catch (error) {
       console.error("Fetch Error:", error);
-
       alert("Students load කරන්න බැහැ: " + error.message);
 
     } finally {
@@ -118,6 +114,7 @@ function App() {
 
       clearForm();
       setCurrentPage(1);
+      setActivePage("Students");
 
       await fetchStudents();
 
@@ -138,11 +135,7 @@ function App() {
 
     setEditingId(student._id);
     setSelectedStudent(null);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    setActivePage("Add Student");
   };
 
   // VIEW STUDENT
@@ -184,7 +177,7 @@ function App() {
     }
   };
 
-  // SEARCH + COURSE FILTER
+  // SEARCH AND FILTER
   const filteredStudents = students.filter((student) => {
     const name = String(student.name || "").toLowerCase();
     const search = searchTerm.toLowerCase().trim();
@@ -201,9 +194,7 @@ function App() {
   // UNIQUE COURSES
   const courses = [
     ...new Set(
-      students
-        .map((student) => student.course)
-        .filter(Boolean)
+      students.map((student) => student.course).filter(Boolean)
     )
   ];
 
@@ -231,6 +222,21 @@ function App() {
     );
   };
 
+  // NAVIGATION
+  const navigateTo = (page) => {
+    setActivePage(page);
+
+    if (page === "Add Student") {
+      clearForm();
+    }
+
+    if (page !== "Add Student") {
+      setEditingId(null);
+    }
+
+    setCurrentPage(1);
+  };
+
   // MAIN UI
   return (
     <div className="dashboard">
@@ -241,10 +247,35 @@ function App() {
         <h2>🎓 StudentMS</h2>
 
         <nav>
-          <a className="active">📊 Dashboard</a>
-          <a>👨‍🎓 Students</a>
-          <a>➕ Add Student</a>
-          <a>⚙️ Settings</a>
+
+          <button
+            className={activePage === "Dashboard" ? "active" : ""}
+            onClick={() => navigateTo("Dashboard")}
+          >
+            📊 Dashboard
+          </button>
+
+          <button
+            className={activePage === "Students" ? "active" : ""}
+            onClick={() => navigateTo("Students")}
+          >
+            👨‍🎓 Students
+          </button>
+
+          <button
+            className={activePage === "Add Student" ? "active" : ""}
+            onClick={() => navigateTo("Add Student")}
+          >
+            ➕ Add Student
+          </button>
+
+          <button
+            className={activePage === "Settings" ? "active" : ""}
+            onClick={() => navigateTo("Settings")}
+          >
+            ⚙️ Settings
+          </button>
+
         </nav>
 
       </aside>
@@ -252,264 +283,373 @@ function App() {
       {/* MAIN CONTENT */}
       <main className="main-content">
 
+        {/* HEADER */}
         <header>
+
           <div>
-            <h1>Student Dashboard</h1>
-            <p>Manage your students easily</p>
+            <h1>{activePage}</h1>
+            <p>Student Management System</p>
           </div>
 
           <button>Admin</button>
+
         </header>
 
-        {/* DASHBOARD CARDS */}
-        <section className="cards">
+        {/* DASHBOARD PAGE */}
+        {activePage === "Dashboard" && (
 
-          <div className="card">
-            <h3>Total Students</h3>
-            <h1>{students.length}</h1>
-            <p>Registered students</p>
-          </div>
+          <>
 
-          <div className="card">
-            <h3>Total Courses</h3>
-            <h1>{courses.length}</h1>
-            <p>Available courses</p>
-          </div>
+            <section className="cards">
 
-        </section>
+              <div className="card">
+                <h3>Total Students</h3>
+                <h1>{students.length}</h1>
+                <p>Registered students</p>
+              </div>
 
-        {/* ADD / EDIT FORM */}
-        <section className="form-section">
+              <div className="card">
+                <h3>Total Courses</h3>
+                <h1>{courses.length}</h1>
+                <p>Available courses</p>
+              </div>
 
-          <h2>
-            {editingId ? "Edit Student" : "Add New Student"}
-          </h2>
+              <div className="card">
+                <h3>Current Page</h3>
+                <h1>{currentPage}</h1>
+                <p>Student records page</p>
+              </div>
 
-          <form onSubmit={handleSubmit}>
+            </section>
 
-            <label>Full Name</label>
+            <section className="student-section">
 
-            <input
-              type="text"
-              name="name"
-              placeholder="Enter student name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-            />
+              <h2>Welcome to StudentMS 🎓</h2>
 
-            <label>Email Address</label>
+              <p>
+                Manage your students, courses and student records
+                easily using this dashboard.
+              </p>
 
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter email address"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
+              <br />
 
-            <label>Phone Number</label>
+              <button
+                onClick={() => navigateTo("Students")}
+              >
+                View All Students
+              </button>
 
-            <input
-              type="text"
-              name="phone"
-              placeholder="Enter phone number"
-              value={formData.phone}
-              onChange={handleChange}
-              required
-            />
+              <button
+                onClick={() => navigateTo("Add Student")}
+              >
+                Add New Student
+              </button>
 
-            <label>Course</label>
+            </section>
 
-            <select
-              name="course"
-              value={formData.course}
-              onChange={handleChange}
-              required
+          </>
+
+        )}
+
+        {/* STUDENTS PAGE */}
+        {activePage === "Students" && (
+
+          <section className="student-section">
+
+            <h2>👨‍🎓 All Students</h2>
+
+            <button
+              onClick={() => navigateTo("Add Student")}
             >
-              <option value="">Select Course</option>
-              <option>Information Technology</option>
-              <option>Software Engineering</option>
-              <option>Computer Science</option>
-              <option>Business Management</option>
-            </select>
-
-            <button type="submit">
-              {editingId ? "Update Student" : "Add Student"}
+              ➕ Add New Student
             </button>
 
-            {editingId && (
-              <button
-                type="button"
-                className="cancel-btn"
-                onClick={clearForm}
-              >
-                Cancel
-              </button>
-            )}
+            <br />
+            <br />
 
-          </form>
+            {/* SEARCH */}
+            <input
+              type="text"
+              placeholder="🔍 Search students by name..."
+              className="search-input"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
+            />
 
-        </section>
+            {/* COURSE FILTER */}
+            <select
+              className="course-filter"
+              value={selectedCourse}
+              onChange={(e) => {
+                setSelectedCourse(e.target.value);
+                setCurrentPage(1);
+              }}
+            >
 
-        {/* STUDENT TABLE */}
-        <section className="student-section">
+              <option value="All">All Courses</option>
 
-          <h2>👨‍🎓 All Students</h2>
+              {courses.map((course) => (
+                <option key={course} value={course}>
+                  {course}
+                </option>
+              ))}
 
-          {/* SEARCH */}
-          <input
-            type="text"
-            placeholder="🔍 Search students by name..."
-            className="search-input"
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setCurrentPage(1);
-            }}
-          />
+            </select>
 
-          {/* COURSE FILTER */}
-          <select
-            className="course-filter"
-            value={selectedCourse}
-            onChange={(e) => {
-              setSelectedCourse(e.target.value);
-              setCurrentPage(1);
-            }}
-          >
-            <option value="All">All Courses</option>
+            {/* RESULT COUNT */}
+            <p className="result-count">
 
-            {courses.map((course) => (
-              <option key={course} value={course}>
-                {course}
-              </option>
-            ))}
+              Showing{" "}
+              {filteredStudents.length === 0 ? 0 : startIndex + 1}
 
-          </select>
+              {" - "}
 
-          {/* RESULT COUNT */}
-          <p className="result-count">
-            Showing {filteredStudents.length === 0 ? 0 : startIndex + 1}
-            {" - "}
-            {Math.min(
-              startIndex + studentsPerPage,
-              filteredStudents.length
-            )}
-            {" of "}
-            {filteredStudents.length} students
-          </p>
+              {Math.min(
+                startIndex + studentsPerPage,
+                filteredStudents.length
+              )}
 
-          {/* TABLE */}
-          <div className="table-container">
+              {" of "}
 
-            <table>
+              {filteredStudents.length} students
 
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Course</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
+            </p>
 
-              <tbody>
+            {/* TABLE */}
+            <div className="table-container">
 
-                {loading ? (
+              <table>
 
+                <thead>
                   <tr>
-                    <td colSpan="5">Loading students...</td>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Course</th>
+                    <th>Actions</th>
                   </tr>
+                </thead>
 
-                ) : currentStudents.length > 0 ? (
+                <tbody>
 
-                  currentStudents.map((student) => (
+                  {loading ? (
 
-                    <tr key={student._id}>
-
-                      <td>{student.name}</td>
-                      <td>{student.email}</td>
-                      <td>{student.phone}</td>
-                      <td>{student.course}</td>
-
-                      <td className="action-buttons">
-
-                        <button
-                          className="view-btn"
-                          onClick={() => handleView(student)}
-                        >
-                          View
-                        </button>
-
-                        <button
-                          className="edit-btn"
-                          onClick={() => handleEdit(student)}
-                        >
-                          Edit
-                        </button>
-
-                        <button
-                          className="delete-btn"
-                          onClick={() => handleDelete(student._id)}
-                        >
-                          Delete
-                        </button>
-
-                      </td>
-
+                    <tr>
+                      <td colSpan="5">Loading students...</td>
                     </tr>
 
-                  ))
+                  ) : currentStudents.length > 0 ? (
 
-                ) : (
+                    currentStudents.map((student) => (
 
-                  <tr>
-                    <td colSpan="5">
-                      {students.length === 0
-                        ? "No Students Available"
-                        : "No Students Found"}
-                    </td>
-                  </tr>
+                      <tr key={student._id}>
 
-                )}
+                        <td>{student.name}</td>
+                        <td>{student.email}</td>
+                        <td>{student.phone}</td>
+                        <td>{student.course}</td>
 
-              </tbody>
+                        <td className="action-buttons">
 
-            </table>
+                          <button
+                            className="view-btn"
+                            onClick={() => handleView(student)}
+                          >
+                            View
+                          </button>
 
-          </div>
+                          <button
+                            className="edit-btn"
+                            onClick={() => handleEdit(student)}
+                          >
+                            Edit
+                          </button>
 
-          {/* PAGINATION */}
-          {!loading && filteredStudents.length > 0 && (
+                          <button
+                            className="delete-btn"
+                            onClick={() => handleDelete(student._id)}
+                          >
+                            Delete
+                          </button>
 
-            <div className="pagination">
+                        </td>
 
-              <button
-                onClick={handlePrevious}
-                disabled={currentPage === 1}
-              >
-                Previous
-              </button>
+                      </tr>
 
-              <span>
-                Page {currentPage} of {totalPages}
-              </span>
+                    ))
 
-              <button
-                onClick={handleNext}
-                disabled={currentPage === totalPages}
-              >
-                Next
-              </button>
+                  ) : (
+
+                    <tr>
+                      <td colSpan="5">
+                        No Students Found
+                      </td>
+                    </tr>
+
+                  )}
+
+                </tbody>
+
+              </table>
 
             </div>
 
-          )}
+            {/* PAGINATION */}
+            {!loading && filteredStudents.length > 0 && (
 
-        </section>
+              <div className="pagination">
+
+                <button
+                  onClick={handlePrevious}
+                  disabled={currentPage === 1}
+                >
+                  Previous
+                </button>
+
+                <span>
+                  Page {currentPage} of {totalPages}
+                </span>
+
+                <button
+                  onClick={handleNext}
+                  disabled={currentPage === totalPages}
+                >
+                  Next
+                </button>
+
+              </div>
+
+            )}
+
+          </section>
+
+        )}
+
+        {/* ADD STUDENT PAGE */}
+        {activePage === "Add Student" && (
+
+          <section className="form-section">
+
+            <h2>
+              {editingId ? "Edit Student" : "Add New Student"}
+            </h2>
+
+            <form onSubmit={handleSubmit}>
+
+              <label>Full Name</label>
+
+              <input
+                type="text"
+                name="name"
+                placeholder="Enter student name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+              />
+
+              <label>Email Address</label>
+
+              <input
+                type="email"
+                name="email"
+                placeholder="Enter email address"
+                value={formData.email}
+                onChange={handleChange}
+                required
+              />
+
+              <label>Phone Number</label>
+
+              <input
+                type="text"
+                name="phone"
+                placeholder="Enter phone number"
+                value={formData.phone}
+                onChange={handleChange}
+                required
+              />
+
+              <label>Course</label>
+
+              <select
+                name="course"
+                value={formData.course}
+                onChange={handleChange}
+                required
+              >
+
+                <option value="">Select Course</option>
+                <option>Information Technology</option>
+                <option>Software Engineering</option>
+                <option>Computer Science</option>
+                <option>Business Management</option>
+
+              </select>
+
+              <button type="submit">
+                {editingId ? "Update Student" : "Add Student"}
+              </button>
+
+              <button
+                type="button"
+                className="cancel-btn"
+                onClick={() => {
+                  clearForm();
+                  navigateTo("Students");
+                }}
+              >
+                Cancel
+              </button>
+
+            </form>
+
+          </section>
+
+        )}
+
+        {/* SETTINGS PAGE */}
+        {activePage === "Settings" && (
+
+          <section className="student-section">
+
+            <h2>⚙️ Settings</h2>
+
+            <p>Student Management System Settings</p>
+
+            <br />
+
+            <div className="card">
+              <h3>Application</h3>
+              <p>StudentMS</p>
+            </div>
+
+            <br />
+
+            <div className="card">
+              <h3>Backend API</h3>
+              <p>{API_URL}</p>
+            </div>
+
+            <br />
+
+            <div className="card">
+              <h3>Database</h3>
+              <p>MongoDB</p>
+            </div>
+
+            <br />
+
+            <div className="card">
+              <h3>Frontend</h3>
+              <p>React + Vite</p>
+            </div>
+
+          </section>
+
+        )}
 
       </main>
 
@@ -575,6 +715,7 @@ function App() {
 
               <div className="detail-item">
                 <span>📅 Registered Date</span>
+
                 <strong>
                   {selectedStudent.createdAt
                     ? new Date(
@@ -582,6 +723,7 @@ function App() {
                       ).toLocaleDateString()
                     : "Not Available"}
                 </strong>
+
               </div>
 
             </div>
@@ -615,127 +757,3 @@ function App() {
 }
 
 export default App;
-=======
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
-
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
-}
-
-export default App
->>>>>>> a072db3bc20240b778033cf14ccc42ec44deedd8
