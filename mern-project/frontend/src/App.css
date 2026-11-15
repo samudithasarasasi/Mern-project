@@ -258,27 +258,39 @@ tr:hover {
 
 /* ACTION BUTTONS */
 
-.edit-btn {
-  background: #2563eb;
-  color: white;
-  border: none;
-  padding: 8px 15px;
-  border-radius: 5px;
-  cursor: pointer;
-  margin-right: 8px;
+.action-buttons {
+  white-space: nowrap;
 }
 
+.view-btn,
+.edit-btn,
 .delete-btn {
-  background: #dc2626;
   color: white;
   border: none;
-  padding: 8px 15px;
+  padding: 8px 13px;
   border-radius: 5px;
   cursor: pointer;
+  margin-right: 5px;
+}
+
+.view-btn {
+  background: #0891b2;
+}
+
+.view-btn:hover {
+  background: #0e7490;
+}
+
+.edit-btn {
+  background: #2563eb;
 }
 
 .edit-btn:hover {
   background: #1d4ed8;
+}
+
+.delete-btn {
+  background: #dc2626;
 }
 
 .delete-btn:hover {
@@ -318,6 +330,140 @@ tr:hover {
   font-weight: bold;
 }
 
+/* DETAILS MODAL */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.details-modal {
+  background: white;
+  width: 100%;
+  max-width: 500px;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 10px 40px #00000033;
+  animation: modalOpen 0.25s ease;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+@keyframes modalOpen {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modal-header h2 {
+  color: #172554;
+}
+
+.close-btn {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.student-avatar {
+  width: 85px;
+  height: 85px;
+  background: #dbeafe;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 40px;
+  margin: 10px auto 15px;
+}
+
+.student-detail-name {
+  text-align: center;
+  color: #172554;
+  font-size: 23px;
+}
+
+.student-detail-course {
+  text-align: center;
+  color: #2563eb;
+  margin-top: 8px;
+  margin-bottom: 25px;
+}
+
+.details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px;
+  background: #f8fafc;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.detail-item span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.detail-item strong {
+  color: #172554;
+  font-size: 15px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  cursor: pointer;
+}
+
+.modal-actions .edit-btn {
+  background: #2563eb;
+  margin: 0;
+}
+
+.close-modal-btn {
+  background: #64748b;
+}
+
 /* RESPONSIVE DESIGN */
 
 @media (max-width: 768px) {
@@ -355,4 +501,11 @@ tr:hover {
     gap: 10px;
   }
 
+  .details-modal {
+    padding: 20px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
 }

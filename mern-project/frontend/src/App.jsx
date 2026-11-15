@@ -14,8 +14,11 @@ function App() {
   });
 
   const [editingId, setEditingId] = useState(null);
+  const [selectedStudent, setSelectedStudent] = useState(null);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCourse, setSelectedCourse] = useState("All");
+
   const [loading, setLoading] = useState(true);
 
   // PAGINATION
@@ -47,6 +50,7 @@ function App() {
     } catch (error) {
       console.error("Fetch Error:", error);
       alert("Students load කරන්න බැහැ. Backend එක check කරන්න.");
+
     } finally {
       setLoading(false);
     }
@@ -88,9 +92,11 @@ function App() {
 
       const response = await fetch(url, {
         method: editingId ? "PUT" : "POST",
+
         headers: {
           "Content-Type": "application/json"
         },
+
         body: JSON.stringify(formData)
       });
 
@@ -128,10 +134,22 @@ function App() {
 
     setEditingId(student._id);
 
+    setSelectedStudent(null);
+
     window.scrollTo({
       top: 0,
       behavior: "smooth"
     });
+  };
+
+  // VIEW STUDENT DETAILS
+  const handleView = (student) => {
+    setSelectedStudent(student);
+  };
+
+  // CLOSE DETAILS MODAL
+  const closeDetails = () => {
+    setSelectedStudent(null);
   };
 
   // DELETE STUDENT
@@ -177,7 +195,7 @@ function App() {
     return matchesSearch && matchesCourse;
   });
 
-  // GET UNIQUE COURSES
+  // UNIQUE COURSES
   const courses = [
     ...new Set(
       students
@@ -186,7 +204,7 @@ function App() {
     )
   ];
 
-  // PAGINATION CALCULATIONS
+  // PAGINATION
   const totalPages = Math.ceil(
     filteredStudents.length / studentsPerPage
   );
@@ -210,11 +228,13 @@ function App() {
     );
   };
 
+  // MAIN UI
   return (
     <div className="dashboard">
 
       {/* SIDEBAR */}
       <aside className="sidebar">
+
         <h2>🎓 StudentMS</h2>
 
         <nav>
@@ -223,6 +243,7 @@ function App() {
           <a>➕ Add Student</a>
           <a>⚙️ Settings</a>
         </nav>
+
       </aside>
 
       {/* MAIN CONTENT */}
@@ -326,9 +347,10 @@ function App() {
             )}
 
           </form>
+
         </section>
 
-        {/* ALL STUDENTS */}
+        {/* STUDENT TABLE */}
         <section className="student-section">
 
           <h2>👨‍🎓 All Students</h2>
@@ -368,12 +390,15 @@ function App() {
           <p className="result-count">
             Showing {filteredStudents.length === 0 ? 0 : startIndex + 1}
             {" - "}
-            {Math.min(startIndex + studentsPerPage, filteredStudents.length)}
+            {Math.min(
+              startIndex + studentsPerPage,
+              filteredStudents.length
+            )}
             {" of "}
             {filteredStudents.length} students
           </p>
 
-          {/* STUDENT TABLE */}
+          {/* TABLE */}
           <div className="table-container">
 
             <table>
@@ -391,6 +416,7 @@ function App() {
               <tbody>
 
                 {loading ? (
+
                   <tr>
                     <td colSpan="5">Loading students...</td>
                   </tr>
@@ -398,6 +424,7 @@ function App() {
                 ) : currentStudents.length > 0 ? (
 
                   currentStudents.map((student) => (
+
                     <tr key={student._id}>
 
                       <td>{student.name}</td>
@@ -405,7 +432,15 @@ function App() {
                       <td>{student.phone}</td>
                       <td>{student.course}</td>
 
-                      <td>
+                      <td className="action-buttons">
+
+                        <button
+                          className="view-btn"
+                          onClick={() => handleView(student)}
+                        >
+                          View
+                        </button>
+
                         <button
                           className="edit-btn"
                           onClick={() => handleEdit(student)}
@@ -419,12 +454,15 @@ function App() {
                         >
                           Delete
                         </button>
+
                       </td>
 
                     </tr>
+
                   ))
 
                 ) : (
+
                   <tr>
                     <td colSpan="5">
                       {students.length === 0
@@ -432,6 +470,7 @@ function App() {
                         : "No Students Found"}
                     </td>
                   </tr>
+
                 )}
 
               </tbody>
@@ -442,6 +481,7 @@ function App() {
 
           {/* PAGINATION */}
           {!loading && filteredStudents.length > 0 && (
+
             <div className="pagination">
 
               <button
@@ -463,11 +503,107 @@ function App() {
               </button>
 
             </div>
+
           )}
 
         </section>
 
       </main>
+
+      {/* STUDENT DETAILS MODAL */}
+      {selectedStudent && (
+
+        <div
+          className="modal-overlay"
+          onClick={closeDetails}
+        >
+
+          <div
+            className="details-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+
+            <div className="modal-header">
+
+              <h2>Student Details</h2>
+
+              <button
+                className="close-btn"
+                onClick={closeDetails}
+              >
+                ×
+              </button>
+
+            </div>
+
+            <div className="student-avatar">
+              👨‍🎓
+            </div>
+
+            <h3 className="student-detail-name">
+              {selectedStudent.name}
+            </h3>
+
+            <p className="student-detail-course">
+              {selectedStudent.course}
+            </p>
+
+            <div className="details-list">
+
+              <div className="detail-item">
+                <span>📧 Email Address</span>
+                <strong>{selectedStudent.email}</strong>
+              </div>
+
+              <div className="detail-item">
+                <span>📱 Phone Number</span>
+                <strong>{selectedStudent.phone}</strong>
+              </div>
+
+              <div className="detail-item">
+                <span>📚 Course</span>
+                <strong>{selectedStudent.course}</strong>
+              </div>
+
+              <div className="detail-item">
+                <span>🆔 Student ID</span>
+                <strong>{selectedStudent._id}</strong>
+              </div>
+
+              <div className="detail-item">
+                <span>📅 Registered Date</span>
+                <strong>
+                  {selectedStudent.createdAt
+                    ? new Date(selectedStudent.createdAt).toLocaleDateString()
+                    : "Not Available"}
+                </strong>
+              </div>
+
+            </div>
+
+            <div className="modal-actions">
+
+              <button
+                className="edit-btn"
+                onClick={() => handleEdit(selectedStudent)}
+              >
+                Edit Student
+              </button>
+
+              <button
+                className="close-modal-btn"
+                onClick={closeDetails}
+              >
+                Close
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
 
     </div>
   );
